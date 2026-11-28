@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+config.json
+!config.example.json
+*.db
+digests/
+status.json
+.venv/

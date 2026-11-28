@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>LABEL_PREFIX.daily</string>
+  <key>ProgramArguments</key>
+  <array><string>PYTHON</string><string>-m</string><string>host_warden</string><string>daily</string></array>
+  <key>WorkingDirectory</key><string>INSTALL_DIR</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>HOST_WARDEN_CONFIG</key><string>CONFIG_FILE</string></dict>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>45</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+  <key>StandardOutPath</key><string>LOG_DIR/daily.log</string>
+  <key>StandardErrorPath</key><string>LOG_DIR/daily.log</string>
+</dict>
+</plist>

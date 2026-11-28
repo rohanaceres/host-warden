@@ -1,0 +1,20 @@
+{
+  "_comment": "Copy to ~/.config/host-warden/config.json (mode 600). Everything here is site-specific.",
+  "state_dir": "~/.local/state/host-warden",
+  "mode": "shadow",
+  "notify": {"command": ["/path/to/send-message", "--to", "+10000000000", "--text", "{text}"]},
+  "brew": {"enabled": true, "path": "/opt/homebrew/bin/brew", "refresh_daily": true},
+  "npm": {"enabled": true, "path": "/opt/homebrew/bin/npm", "advisories": "all"},
+  "python_envs": [{"name": "web-ui", "python": "/path/to/venv/bin/python"}],
+  "components": [
+    {"name": "tunnel", "version_command": ["cloudflared", "--version"], "version_regex": "(\\d+\\.\\d+\\.\\d+)",
+     "github": "cloudflare/cloudflared", "osv": {"ecosystem": "Go", "name": "github.com/cloudflare/cloudflared"}},
+    {"name": "board", "version_command": ["/path/to/board-binary", "version"], "github": "example-org/board"}
+  ],
+  "git_checkouts": [{"name": "dashboard", "path": "/path/to/checkout", "patched": true}],
+  "listeners": {"enabled": true, "allowed": ["ScreenSharingAgent:5900", "*:7000"]},
+  "macos": {"enabled": true},
+  "kev": {"enabled": true},
+  "github_token_file": "",
+  "http_timeout": 30
+}
