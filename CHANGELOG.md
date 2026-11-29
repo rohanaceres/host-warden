@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- files: each distinct unaccepted content is its own finding, so a second change made before
+  the first was accepted alerts again instead of hiding behind the open finding.
+
 ## 0.2.1
 
 - services: a last exit of -15 (stopped by SIGTERM) is a normal stop, not a failure.

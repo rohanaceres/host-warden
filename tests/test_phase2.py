@@ -118,6 +118,17 @@ class Files(unittest.TestCase):
         files.accept(ctx.conn, ctx.cfg["file_watches"][0])
         self.assertEqual(files.collect(ctx), [])
 
+    def test_a_second_change_alerts_again_before_the_first_is_accepted(self):
+        path = os.path.join(tempfile.mkdtemp(prefix="warden-files-"), "people.json")
+        append(path, "{}")
+        ctx = make({"file_watches": [{"name": "people", "paths": [path], "alert": True}]})
+        files.collect(ctx)
+        append(path, "first")
+        self.assertEqual(db.record(ctx.conn, "files", files.collect(ctx), now=NOW), (1, 0))
+        self.assertEqual(db.record(ctx.conn, "files", files.collect(ctx), now=NOW + 1), (0, 0))
+        append(path, "second")
+        self.assertEqual(db.record(ctx.conn, "files", files.collect(ctx), now=NOW + 2), (1, 1))
+
 
 class Services(unittest.TestCase):
     LIST = "PID\tStatus\tLabel\n-\t0\tcom.example.web\n123\t0\tcom.example.api\n-\t1\tcom.example.job\n-\t-15\tcom.example.stopped\n-\t0\tother.thing\n"
