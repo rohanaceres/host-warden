@@ -29,7 +29,7 @@ ALLOWED_DOMAINS = {
     "raw.githubusercontent.com", "osv.dev", "api.osv.dev", "google.github.io", "cisa.gov",
     "www.cisa.gov", "apache.org", "www.apache.org", "python.org", "docs.python.org", "brew.sh",
     "npmjs.com", "www.npmjs.com", "pypi.org", "nvd.nist.gov", "cve.org", "www.cve.org",
-    "users.noreply.github.com", "anthropic.com", "apple.com", "www.apple.com", "claude.com", "gitleaks.io", "first.org",
+    "users.noreply.github.com", "anthropic.com", "apple.com", "www.apple.com", "claude.com", "gitleaks.io", "first.org", "ghcr.io",
 }
 ALLOWED_EMAILS = re.compile(r"^[\w.+-]+@(example\.(com|org|net)|users\.noreply\.github\.com)$|^noreply@anthropic\.com$", re.I)
 ALLOWED_IPS = {"127.0.0.1", "0.0.0.0", "255.255.255.255"}

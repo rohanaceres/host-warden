@@ -6,12 +6,10 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python: ["3.9", "3.12", "3.13"]
-        exclude:
-          - os: macos-latest
-            python: "3.9"
+        python: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,12 +25,25 @@ jobs:
         env:
           HOST_WARDEN_DENY_HASHES: ${{ secrets.HOST_WARDEN_DENY_HASHES }}
         run: python tools/scan_forbidden.py --commits
+  test-oldest:
+    # The oldest supported Python (macOS's own /usr/bin/python3 is 3.9).
+    runs-on: ubuntu-latest
+    container: python:3.9-slim
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq git >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Tests
+        env:
+          HOST_WARDEN_DENY_HASHES: ${{ secrets.HOST_WARDEN_DENY_HASHES }}
+        run: python -m unittest discover -s tests -t . -v
   secrets:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: gitleaks (whole history)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --redact -v
