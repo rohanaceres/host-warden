@@ -3,7 +3,7 @@
 Config (services): {"enabled": true, "labels": ["com.example.*"], "plist_dirs": ["~/Library/LaunchAgents"],
                     "restart_threshold": 3, "window_minutes": 60}
 A job whose plist sets KeepAlive must have a process. Any job whose last exit code is not 0 is
-reported. Restarts of KeepAlive jobs are counted per window.
+reported, except -15 (a normal stop by SIGTERM). Restarts of KeepAlive jobs are counted per window.
 """
 import fnmatch
 import os
@@ -63,7 +63,7 @@ def collect(ctx):
         if stays_up and pid is None:
             found.append({"kind": "service-down", "subject": "service:%s" % label, "key": "", "severity": 3,
                           "title": "%s is not running" % label, "detail": {"label": label, "alert": True}})
-        if status != 0:
+        if status not in (0, -15):               # -15: stopped with SIGTERM, a normal stop
             found.append({"kind": "service-failed", "subject": "service:%s" % label, "key": str(status),
                           "severity": 2, "title": "%s last exited with %d" % (label, status),
                           "detail": {"label": label, "status": status}})

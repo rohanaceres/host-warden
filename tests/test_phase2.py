@@ -120,7 +120,7 @@ class Files(unittest.TestCase):
 
 
 class Services(unittest.TestCase):
-    LIST = "PID\tStatus\tLabel\n-\t0\tcom.example.web\n123\t0\tcom.example.api\n-\t1\tcom.example.job\n-\t0\tother.thing\n"
+    LIST = "PID\tStatus\tLabel\n-\t0\tcom.example.web\n123\t0\tcom.example.api\n-\t1\tcom.example.job\n-\t-15\tcom.example.stopped\n-\t0\tother.thing\n"
 
     def test_down_failed_and_restarts(self):
         plists = tempfile.mkdtemp(prefix="warden-plists-")

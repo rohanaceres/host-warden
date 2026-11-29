@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- services: a last exit of -15 (stopped by SIGTERM) is a normal stop, not a failure.
+
 ## 0.2.0
 
 - New checks: log patterns (bursts in a window, counts only), read-only sqlite watches (new or
