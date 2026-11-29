@@ -98,11 +98,16 @@ class Components(unittest.TestCase):
 class MacOS(unittest.TestCase):
     LISTING = ("Software Update found the following new or updated software:\n"
                "* Label: macOS Example 26.7.3-1\n\tTitle: macOS Example 26.7.3, Version: 26.7.3, Size: 1K, Recommended: YES, Action: restart,\n"
-               "* Label: macOS Next 27.2.1-1\n\tTitle: macOS Next 27.2.1, Version: 27.2.1, Size: 1K, Recommended: YES, Action: restart,\n")
+               "* Label: macOS Next 27.2.1-1\n\tTitle: macOS Next 27.2.1, Version: 27.2.1, Size: 1K, Recommended: YES, Action: restart,\n"
+               "* Label: Browser 27.2-1\n\tTitle: Browser, Version: 27.2, Size: 1K, Recommended: YES, \n")
 
     def test_minor_update_matters_more_than_a_major_upgrade(self):
         found = macos.parse(self.LISTING, "26.4")
-        self.assertEqual([(f["detail"]["offered"], f["severity"]) for f in found], [("26.7.3", 3), ("27.2.1", 1)])
+        self.assertEqual([(f["detail"]["offered"], f["severity"]) for f in found], [("26.7.3", 3), ("27.2.1", 1), ("27.2", 2)])
+
+    def test_other_components_are_not_called_major_upgrades(self):
+        listing = "\tTitle: Browser, Version: 27.2, Size: 1K, Recommended: YES,\n"
+        self.assertEqual(macos.parse(listing, "26.4")[0]["title"], "Browser 27.2 offered")
 
 
 class Listeners(unittest.TestCase):

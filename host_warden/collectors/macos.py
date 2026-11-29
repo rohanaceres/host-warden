@@ -10,6 +10,13 @@ def parse(listing, current):
     found = []
     major = current.split(".")[0]
     for title, version in re.findall(r"Title: ([^,]+), Version: ([^,]+),", listing):
+        if not title.strip().lower().startswith("macos"):      # Safari and other components
+            found.append({
+                "kind": "os-update", "subject": "macos:%s" % title.strip(), "key": version.strip(), "severity": 2,
+                "title": "%s %s offered" % (title.strip(), version.strip()),
+                "detail": {"current": current, "offered": version.strip(), "same_major": None},
+            })
+            continue
         same_major = version.split(".")[0] == major
         found.append({
             "kind": "os-update", "subject": "macos:%s" % title.strip(), "key": version.strip(),
