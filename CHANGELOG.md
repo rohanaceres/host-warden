@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Advisories are grouped per installed package version, counted once per CVE, and those with no
+  fixed version listed are shown as low ("check by hand"). Advisory details cached 30 days.
+
 ## 0.1.0
 
 - Observe-only checks: Homebrew, npm, named components (GitHub releases), OSV advisories with

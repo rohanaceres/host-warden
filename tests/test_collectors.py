@@ -53,15 +53,25 @@ class Osv(unittest.TestCase):
         found = osv.collect(self.ctx())
         self.assertEqual(len(found), 1)
         f = found[0]
-        self.assertEqual((f["subject"], f["key"], f["severity"]), ("npm:ws@8.0.0", "GHSA-aaaa-bbbb-cccc", 4))
+        self.assertEqual((f["subject"], f["severity"]), ("npm:ws@8.0.0", 4))
         self.assertIn("(via gateway)", f["title"])
-        self.assertIn("CVE-2026-1111", f["title"])
-        self.assertIn("fixed in 8.1.0", f["title"])
+        self.assertIn("1 advisory (1 high)", f["title"])
+        self.assertIn("[CVE-2026-1111]; fixed in 8.1.0", f["title"])
 
     def test_known_exploited_is_critical(self):
         found = osv.collect(self.ctx(kev=["CVE-2026-1111"]))
         self.assertEqual(found[0]["severity"], 5)
-        self.assertTrue(found[0]["detail"]["kev"])
+        self.assertEqual(found[0]["detail"]["kev"], ["CVE-2026-1111"])
+
+    def test_same_cve_from_two_databases_counts_once_and_no_fix_range_is_low(self):
+        a = {"id": "GHSA-1", "aliases": ["CVE-2026-7"], "summary": "Bad", "database_specific": {"severity": "CRITICAL"},
+             "affected": [{"package": {"ecosystem": "Go", "name": "example.com/board"},
+                           "ranges": [{"events": [{"introduced": "0.13"}]}]}]}
+        b = dict(a, id="PYSEC-1", database_specific={})
+        f = osv.summarise("Go", "example.com/board", "2.8.0", "board", [a, b], set())
+        self.assertEqual(f["severity"], 2)
+        self.assertIn("1 advisory (1 low)", f["title"])
+        self.assertIn("no fixed version listed", f["title"])
 
     def test_details_are_cached(self):
         ctx = self.ctx()
