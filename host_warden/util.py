@@ -72,9 +72,12 @@ class Http:
 def version_key(text):
     """A sortable key for version strings such as v2.8.0, 2026.11.2, 1.0.0-rc1."""
     text = (text or "").strip().lstrip("vV")
-    main, _, pre = text.partition("-")
+    match = re.match(r"([\d.]*\d)[-_.]?((?:a|b|c|rc|alpha|beta|pre|preview|dev)\d*)?", text, re.I)
+    main, pre = (match.group(1), match.group(2) or "") if match else (text, "")
     nums = tuple(int(x) for x in re.findall(r"\d+", main))
-    return nums + ((0, pre) if pre else (1, ""),)
+    while nums and nums[-1] == 0:                # 1.0 == 1.0.0
+        nums = nums[:-1]
+    return (nums, 0 if pre else 1, pre)
 
 
 def newer(candidate, current):
