@@ -36,7 +36,11 @@ CREATE TABLE IF NOT EXISTS runs (
 );
 CREATE TABLE IF NOT EXISTS http_cache (url TEXT PRIMARY KEY, etag TEXT, body TEXT);
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT, at INTEGER);
+CREATE TABLE IF NOT EXISTS events (rule TEXT NOT NULL, label TEXT NOT NULL, at INTEGER NOT NULL, count INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS events_rule ON events(rule, at);
 """
+
+EVENT_DAYS = 14
 
 
 def connect(state_dir):
@@ -75,10 +79,11 @@ def record(conn, source, findings, now=None):
                          (fp, source, f["kind"], f["subject"], f["severity"], f["title"], detail, now, now))
             new += 1
         else:
-            if row["state"] != "open":
-                new += 1
+            reopened = row["state"] != "open"
+            new += reopened
             conn.execute("UPDATE findings SET severity = ?, title = ?, detail = ?, last_seen = ?, state = 'open', closed_at = NULL"
-                         " WHERE id = ?", (f["severity"], f["title"], detail, now, row["id"]))
+                         + (", first_seen = ?" if reopened else "") + " WHERE id = ?",
+                         (f["severity"], f["title"], detail, now) + ((now,) if reopened else ()) + (row["id"],))
     closed = 0
     for row in conn.execute("SELECT id, fingerprint FROM findings WHERE source = ? AND state = 'open'", (source,)).fetchall():
         if row["fingerprint"] not in seen:
@@ -99,3 +104,13 @@ def open_findings(conn):
 def last_runs(conn):
     return conn.execute("SELECT r.* FROM runs r JOIN (SELECT source, MAX(id) AS id FROM runs GROUP BY source) m"
                         " ON r.id = m.id ORDER BY r.source").fetchall()
+
+
+def put_event(conn, rule, label, count, at):
+    conn.execute("INSERT INTO events (rule, label, at, count) VALUES (?, ?, ?, ?)", (rule, label, int(at), int(count)))
+    conn.execute("DELETE FROM events WHERE at < ?", (int(at) - EVENT_DAYS * 86400,))
+
+
+def event_totals(conn, rule, since):
+    return conn.execute("SELECT label, SUM(count) FROM events WHERE rule = ? AND at >= ? GROUP BY label ORDER BY label",
+                        (rule, int(since))).fetchall()

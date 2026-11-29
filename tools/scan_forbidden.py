@@ -118,7 +118,11 @@ def scan_files(paths, plain, hashed, staged=False):
         if path.lower().endswith(SKIP_SUFFIXES) or path == "LICENSE":
             continue
         try:
-            text = git("show", ":" + path) if staged else open(path, encoding="utf-8", errors="replace").read()
+            if staged:
+                text = git("show", ":" + path)
+            else:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    text = fh.read()
         except (OSError, subprocess.CalledProcessError):
             continue
         for number, rule in scan_text(path + "\n" + text, plain, hashed):

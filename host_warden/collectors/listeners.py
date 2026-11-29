@@ -44,6 +44,6 @@ def collect(ctx):
         found.append({
             "kind": "listener", "subject": "listener:%s:%d" % (command, port), "key": "", "severity": 3,
             "title": "%s accepts connections from the network on port %d" % (command, port),
-            "detail": {"command": command, "port": port},
+            "detail": {"command": command, "port": port, "alert": True},
         })
     return found

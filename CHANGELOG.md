@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- New checks: log patterns (bursts in a window, counts only), read-only sqlite watches (new or
+  removed rows, event counts), file watches (SHA-256, accepted with `ack`), launchd services.
+- Alerts after every run: bundled, quiet hours, hourly cap, shadow mode writes alerts.log.
+- `ack files:<name>` / `ack state:<name>`; an Activity section in the digest.
+- collect template runs every 15 minutes.
+
 ## 0.1.3
 
 - Software Update items other than macOS itself (Safari, say) are no longer called major upgrades.

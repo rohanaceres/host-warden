@@ -21,6 +21,19 @@ Python 3.9+ standard library only. Tested on macOS; most checks also work on Lin
 | `macos` | `softwareupdate --list` | OS updates waiting, and for how long |
 | `checkouts` | git checkouts you run from (`status`, `ls-remote`, no fetch) | upstream moved on; local changes |
 | `listeners` | `lsof` TCP listeners | programs accepting connections from beyond the machine that you have not allowed |
+| `logs` | log files you name (only the part added since the last run) | bursts of a pattern in a time window, e.g. failed logins, tunnel errors; counts only, lines are never stored |
+| `state` | sqlite databases of other programs, opened read-only | rows that appeared or vanished (paired devices, allow lists) and counts of events (blocked actions) |
+| `files` | configuration files you name (SHA-256 only) | changes, until you accept them with `ack` |
+| `services` | `launchctl list` / `print` | services that should stay up but are down, failed exits, repeated restarts |
+
+**Alerts.** After every run, newly opened findings that matter go out as one short message:
+anything a rule marks `"alert": true`, critical advisories (including CISA's Known Exploited
+list), and anything else at `alerts.min_severity` or above. Package updates never alert.
+Quiet hours hold alerts until morning; `alerts.max_per_hour` caps them. In shadow mode they
+are written to `state_dir/alerts.log` only. The first run of every check accepts what already
+exists, so installing never floods you.
+
+Accept a change you made yourself: `python3 -m host_warden ack files:<name>` or `state:<name>`.
 
 A check that fails (network down, tool missing) is reported as failing and closes nothing, so
 an outage never looks like a fix.
@@ -37,7 +50,7 @@ python3 -m host_warden digest
 ```
 
 Schedule it with the two launchd templates in `launchd/` (fill in the paths) or cron:
-`collect` hourly (each check keeps its own interval), `daily` once in the morning. `daily`
+`collect` every 15 minutes (each check keeps its own interval), `daily` once in the morning. `daily`
 refreshes Homebrew's package list and the Known Exploited list, runs every check and writes
 the digest.
 
@@ -70,7 +83,7 @@ site-specific:
 ## Roadmap
 
 1. ✅ Observe: versions, advisories, digest, status.
-2. Log checks (tunnel, auth failures, device pairings, configuration drift) with alerts.
+2. ✅ Log, state, file and service checks with alerts.
 3. Health checks and an owner-only approval page; proposals, rehearsed only.
 4. Approved updates with snapshot and rollback, one tool at a time.
 5. Automatic patch-level updates for a short allowlist of low-risk tools.

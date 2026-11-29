@@ -2,19 +2,157 @@
   "_comment": "Copy to ~/.config/host-warden/config.json (mode 600). Everything here is site-specific.",
   "state_dir": "~/.local/state/host-warden",
   "mode": "shadow",
-  "notify": {"command": ["/path/to/send-message", "--to", "+10000000000", "--text", "{text}"]},
-  "brew": {"enabled": true, "path": "/opt/homebrew/bin/brew", "refresh_daily": true},
-  "npm": {"enabled": true, "path": "/opt/homebrew/bin/npm", "advisories": "all"},
-  "python_envs": [{"name": "web-ui", "python": "/path/to/venv/bin/python"}],
-  "components": [
-    {"name": "tunnel", "version_command": ["cloudflared", "--version"], "version_regex": "(\\d+\\.\\d+\\.\\d+)",
-     "github": "cloudflare/cloudflared", "osv": {"ecosystem": "Go", "name": "github.com/cloudflare/cloudflared"}},
-    {"name": "board", "version_command": ["/path/to/board-binary", "version"], "github": "example-org/board"}
+  "notify": {
+    "command": [
+      "/path/to/send-message",
+      "--to",
+      "+10000000000",
+      "--text",
+      "{text}"
+    ]
+  },
+  "brew": {
+    "enabled": true,
+    "path": "/opt/homebrew/bin/brew",
+    "refresh_daily": true
+  },
+  "npm": {
+    "enabled": true,
+    "path": "/opt/homebrew/bin/npm",
+    "advisories": "all"
+  },
+  "python_envs": [
+    {
+      "name": "web-ui",
+      "python": "/path/to/venv/bin/python"
+    }
   ],
-  "git_checkouts": [{"name": "dashboard", "path": "/path/to/checkout", "patched": true}],
-  "listeners": {"enabled": true, "allowed": ["ScreenSharingAgent:5900", "*:7000"]},
-  "macos": {"enabled": true},
-  "kev": {"enabled": true},
+  "components": [
+    {
+      "name": "tunnel",
+      "version_command": [
+        "cloudflared",
+        "--version"
+      ],
+      "version_regex": "(\\d+\\.\\d+\\.\\d+)",
+      "github": "cloudflare/cloudflared",
+      "osv": {
+        "ecosystem": "Go",
+        "name": "github.com/cloudflare/cloudflared"
+      }
+    },
+    {
+      "name": "board",
+      "version_command": [
+        "/path/to/board-binary",
+        "version"
+      ],
+      "github": "example-org/board"
+    }
+  ],
+  "git_checkouts": [
+    {
+      "name": "dashboard",
+      "path": "/path/to/checkout",
+      "patched": true
+    }
+  ],
+  "listeners": {
+    "enabled": true,
+    "allowed": [
+      "ScreenSharingAgent:5900",
+      "*:7000"
+    ]
+  },
+  "macos": {
+    "enabled": true
+  },
+  "kev": {
+    "enabled": true
+  },
+  "log_patterns": [
+    {
+      "name": "login-failures",
+      "title": "web login failures",
+      "paths": [
+        "/path/to/web/access.log"
+      ],
+      "regex": "route=/api/v1/login status=40[13]",
+      "threshold": 5,
+      "window_minutes": 60,
+      "severity": 3,
+      "alert": true
+    },
+    {
+      "name": "tunnel-errors",
+      "title": "tunnel errors",
+      "paths": [
+        "/path/to/tunnel.log"
+      ],
+      "regex": " ERR ",
+      "threshold": 10,
+      "window_minutes": 60,
+      "severity": 3
+    }
+  ],
+  "state_watches": [
+    {
+      "name": "paired-devices",
+      "title": "paired devices",
+      "db": "/path/to/app.sqlite",
+      "query": "SELECT device_id, platform, role FROM devices",
+      "key_columns": [
+        "device_id"
+      ],
+      "label_columns": [
+        "platform",
+        "role"
+      ],
+      "severity_new": 4,
+      "alert": true
+    },
+    {
+      "name": "blocked-actions",
+      "title": "blocked actions",
+      "db": "/path/to/app.sqlite",
+      "mode": "count",
+      "query": "SELECT COUNT(*) FROM audit WHERE status = 'blocked' AND occurred_at > :since",
+      "since_unit": "ms",
+      "threshold": 3,
+      "window_minutes": 60,
+      "severity": 3
+    }
+  ],
+  "file_watches": [
+    {
+      "name": "tunnel-config",
+      "title": "tunnel routes",
+      "paths": [
+        "/path/to/tunnel/config.yml"
+      ],
+      "severity": 4,
+      "alert": true
+    }
+  ],
+  "services": {
+    "enabled": true,
+    "labels": [
+      "com.example.*"
+    ],
+    "plist_dirs": [
+      "~/Library/LaunchAgents"
+    ],
+    "restart_threshold": 3,
+    "window_minutes": 60
+  },
+  "alerts": {
+    "min_severity": 4,
+    "quiet_hours": [
+      22,
+      7
+    ],
+    "max_per_hour": 1
+  },
   "github_token_file": "",
   "http_timeout": 30
 }

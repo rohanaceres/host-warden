@@ -38,8 +38,11 @@ def digest(conn, now=None, since=None):
     listeners = [r for r in rows if r["kind"] == "listener"]
     checkouts = [r for r in rows if r["kind"] in ("upstream-moved", "drift")]
     outdated = [r for r in rows if r["kind"] == "outdated"]
+    activity = [r for r in rows if r["kind"] in ("state-new", "state-removed", "file-changed", "log-pattern",
+                                                 "service-down", "service-failed", "service-restarts")]
 
     out = ["host-warden · %s" % time.strftime("%d/%m %H:%M", time.localtime(now)), ""]
+    out += section("Activity", activity)
     out += section("Serious advisories", serious)
     if os_updates:
         out += ["Operating system"] + ["• %s, pending %s" % (r["title"], _ago(now - r["first_seen"]))

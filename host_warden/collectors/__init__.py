@@ -6,7 +6,7 @@ A finding is a dict: kind, subject, key (optional, makes the fingerprint unique)
 Each collector is collect(ctx) -> [finding]. ctx carries cfg, run (command runner), http and
 conn, so tests can replace every outside call.
 """
-from . import brew, checkouts, components, listeners, macos, npm, osv
+from . import brew, checkouts, components, files, listeners, logs, macos, npm, osv, services, state
 
 # name -> (module, how often it may run in seconds)
 ALL = {
@@ -17,6 +17,10 @@ ALL = {
     "macos": (macos, 24 * 3600 - 600),
     "checkouts": (checkouts, 6 * 3600),
     "listeners": (listeners, 0),
+    "logs": (logs, 0),
+    "state": (state, 0),
+    "files": (files, 0),
+    "services": (services, 0),
 }
 
 

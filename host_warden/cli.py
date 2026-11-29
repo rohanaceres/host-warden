@@ -4,6 +4,7 @@
   python3 -m host_warden daily                            refresh package lists and KEV, run all, send the digest
   python3 -m host_warden digest [--send]                  print the digest
   python3 -m host_warden findings [--all]                 list findings
+  python3 -m host_warden ack files:<name>|state:<name>    accept a change you made yourself
   python3 -m host_warden check-config                     validate the config file
 """
 import argparse
@@ -11,8 +12,8 @@ import os
 import sys
 import time
 
-from . import config, db, notify, report
-from .collectors import ALL, Context, brew, osv
+from . import alerts, config, db, notify, report
+from .collectors import ALL, Context, brew, files, osv, state
 from .util import Http, run
 
 
@@ -54,7 +55,29 @@ def collect(ctx, names=None, force=False, out=sys.stdout):
     for name, text in results.items():
         print("%-10s %s" % (name, text), file=out)
     report.write_status(ctx.conn, ctx.cfg["state_dir"])
+    sent = alerts.run(ctx.conn, ctx.cfg)
+    ctx.conn.commit()
+    if sent:
+        print("alert      %s" % ("sent" if ctx.cfg["mode"] == "live" else "logged (shadow mode)"), file=out)
     return results
+
+
+def ack(ctx, target, out=sys.stdout):
+    """Accept the current state of a file or state watch: its open findings close."""
+    kind, _, name = target.partition(":")
+    modules = {"files": (files, "file_watches"), "state": (state, "state_watches")}
+    if kind not in modules:
+        raise SystemExit("ack takes files:<name> or state:<name>")
+    module, key = modules[kind]
+    watch = next((w for w in ctx.cfg[key] if w["name"] == name), None)
+    if watch is None:
+        raise SystemExit("no %s watch named %s" % (kind, name))
+    module.accept(ctx.conn, watch)
+    closed = ctx.conn.execute("UPDATE findings SET state = 'closed', closed_at = ? WHERE state = 'open' AND subject = ?",
+                              (int(time.time()), "%s:%s" % (kind, name))).rowcount
+    ctx.conn.commit()
+    print("accepted %s (%d finding(s) closed)" % (target, closed), file=out)
+    return closed
 
 
 def daily(ctx, out=sys.stdout):
@@ -96,6 +119,8 @@ def main(argv=None):
     f = sub.add_parser("findings")
     f.add_argument("--all", action="store_true")
     sub.add_parser("check-config")
+    a = sub.add_parser("ack")
+    a.add_argument("target", help="files:<name> or state:<name>")
     args = p.parse_args(argv)
     try:
         cfg = config.load()
@@ -114,6 +139,8 @@ def main(argv=None):
             print("unknown check: %s" % ", ".join(unknown), file=sys.stderr)
             return 2
         collect(ctx, only or None, args.force)
+    elif args.cmd == "ack":
+        ack(ctx, args.target)
     elif args.cmd == "daily":
         daily(ctx)
     elif args.cmd == "digest":
